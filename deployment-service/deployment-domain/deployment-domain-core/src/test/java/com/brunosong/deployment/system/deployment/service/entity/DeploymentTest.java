@@ -275,6 +275,64 @@ class DeploymentTest {
         assertEquals(DeploymentStatus.SUCCEEDED, deployment.getDeploymentStatus());
     }
 
+    @Test
+    @DisplayName("뼈대만 늦게 반영된 실패 배포를 재전송하면 기다리던 과목을 모두 보내고 IN_PROGRESS 가 된다")
+    void retrySendsWaitingSubjectsWhenSkeletonApplied() {
+
+        // 준비 : 과목 2개짜리 배포. 뼈대가 기한을 넘겨 NO_REPLY 로 실패하고, 그 뒤 성공이 늦게 온다.
+        Deployment deployment = accepted(2);
+        deployment.expireOverdue(NOW.plus(DEADLINE).plusSeconds(1), DEADLINE);
+        deployment.recordSuccess(0, NOW.plus(DEADLINE).plusSeconds(2));
+
+        // 늦은 성공이라 뼈대만 APPLIED, 배포는 FAILED 그대로, 과목은 WAITING 이다.
+        assertEquals(DeploymentStatus.FAILED, deployment.getDeploymentStatus());
+
+        // 실행
+        Instant retryAt = NOW.plusSeconds(3600);
+        List<Chunk> toSend = deployment.retry(retryAt);
+
+        // 확인: 과목 1, 2번을 보내고(첫 시도), 배포는 다시 진행 중이다
+        assertEquals(List.of(1, 2), toSend.stream().map(Chunk::getNo).toList());
+        assertTrue(toSend.stream().allMatch(c -> c.getStatus() == ChunkStatus.SENT && c.getAttempt() == 1));
+        assertEquals(DeploymentStatus.IN_PROGRESS, deployment.getDeploymentStatus());
+    }
+
+    @Test
+    @DisplayName("뼈대가 실패한 배포를 재전송하면 뼈대만 다음 시도로 보내고 과목은 기다리게 둔다")
+    void retrySendsOnlySkeletonWhenSkeletonFailed() {
+
+
+        // 준비: 과목 2개짜리 배포에서 뼈대가 대상에게 거절당한다
+        Deployment deployment = accepted(2);
+        deployment.recordFailure(0, 1, "학년을 저장하지 못했습니다", NOW);
+
+        // 실행
+        List<Chunk> toSent = deployment.retry(NOW.plusSeconds(60));
+
+        // 확인 : 뼈대 하나만 시도 2로 나가고, 실패 이유는 지워지고, 과목은 WAITING 이다.
+        assertEquals(1, toSent.size());
+
+        Chunk skeleton = toSent.get(0);
+        assertEquals(0, skeleton.getNo());
+        assertEquals(2, skeleton.getAttempt());
+        assertNull(skeleton.getFailure());
+        assertEquals(ChunkStatus.WAITING, deployment.getChunks().get(1).getStatus());
+        assertEquals(ChunkStatus.WAITING, deployment.getChunks().get(2).getStatus());
+        assertEquals(DeploymentStatus.IN_PROGRESS, deployment.getDeploymentStatus());
+    }
+
+    @Test
+    @DisplayName("실패하지 않은 배포는 재전송할 수 없다")
+    void cannotRetryDeploymentThatHasNotFailed() {
+        // 확인하는 것: 진행 중인 배포를 재전송하면 같은 청크가 두 번 나간다. 그래서 막는다
+
+        // 준비: 접수만 한 배포(IN_PROGRESS)
+        Deployment deployment = accepted(1);
+
+        // 실행과 확인: 예외를 던진다
+        assertThrows(DeploymentDomainException.class, () -> deployment.retry(NOW));
+    }
+
     private Deployment accepted(int subjectCount) {
         Deployment deployment = Deployment.builder().build();
         deployment.accept(subjectCount, NOW);

@@ -154,6 +154,35 @@ public class Deployment extends AggregateRoot<DeploymentId> {
     }
 
     /**
+     * 실패한 배포를 다시 보낸다. 보낼 청크 목록을 돌려준다. 아웃박스 행은 애플리케이션 서비스가 이 목록으로 만든다.
+     * - FAILED 청크는 시도 번호를 올려 다시 보낸다(Chunk.retry).
+     * - 뼈대가 이미 반영돼 있으면 기다리던(WAITING) 과목도 함께 보낸다.
+     *   뼈대의 늦은 성공이 와도 과목을 스스로 보내지 않았기 때문이다(recordSuccess 참고).
+     * - 뼈대가 실패한 채라면 뼈대만 다시 보낸다. 과목은 뼈대가 반영되면 recordSuccess 가 보낸다(불변식 3).
+     * 실패한 배포가 아니면 예외를 던진다. 재전송은 운영자의 요청이라 안 되는 이유를 알려야 한다.
+     */
+    public List<Chunk> retry(Instant now) {
+        if (deploymentStatus != DeploymentStatus.FAILED) {
+            throw new DeploymentDomainException("Cannot retry deployment in " + deploymentStatus);
+        }
+
+        boolean skeletonApplied = chunk(SKELETON_NO).getStatus() == ChunkStatus.APPLIED;
+        List<Chunk> toSend = new ArrayList<>();
+        for (Chunk chunk : chunks) {
+            if (chunk.getStatus() == ChunkStatus.FAILED) {
+                chunk.retry(now);
+                toSend.add(chunk);
+            } else if (chunk.getStatus() == ChunkStatus.WAITING && skeletonApplied) {
+                chunk.send(now);
+                toSend.add(chunk);
+            }
+        }
+        this.deploymentStatus = DeploymentStatus.IN_PROGRESS;
+        return toSend;
+    }
+
+
+    /**
      * 청크 상태로 배포 상태를 정한다.
      * 모두 APPLIED 면 SUCCEEDED(불변식 2), 응답을 기다리는 청크가 없는데 실패가 남아 있으면 FAILED 다.
      * 그 밖에는 지금 상태를 유지한다. 그래서 FAILED 가 스스로 IN_PROGRESS 로 돌아가지는 않는다.
@@ -169,6 +198,8 @@ public class Deployment extends AggregateRoot<DeploymentId> {
             this.deploymentStatus = DeploymentStatus.FAILED;
         }
     }
+
+
 
     /** 번호로 청크를 찾는다. 없는 번호의 결과는 잘못된 메시지라 예외를 던진다. */
     private Chunk chunk(int no) {
