@@ -1,5 +1,6 @@
 package com.brunosong.deployment.system.targetagent.service.dataaccess.bootcamp.adapter;
 
+import com.brunosong.deployment.system.targetagent.service.domain.exception.TargetAgentDomainException;
 import com.brunosong.deployment.system.targetagent.service.domain.valueobject.AppliedContent;
 import com.brunosong.deployment.system.targetagent.service.domain.valueobject.ChunkContent;
 import com.brunosong.deployment.system.targetagent.service.ports.output.repository.BootcampRepository;
@@ -55,7 +56,12 @@ public class BootcampRepositoryImpl implements BootcampRepository {
     /** 과목 하나를 course 로, 그 아래 차시를 순서대로 chapter 로. 차시는 지우고 다시 넣는다 */
     private AppliedContent saveSubject(ChunkContent.SubjectChunk chunk) {
         ChunkContent.Subject subject = chunk.subject();
-        // 기수(term)가 없으면 외래 키에 걸려 실패한다. 뼈대가 먼저 반영돼야 한다(불변식 3)
+        // 기수(term)가 없으면 외래 키에 걸려 실패한다. 뼈대가 먼저 반영돼야 한다(불변식 3).
+        // 외래 키 오류는 SQL 이 길게 붙어 화면에서 알아보기 어려워 먼저 확인한다
+        Integer terms = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM term WHERE term_id = ?", Integer.class, chunk.semesterId());
+        if (terms == 0) {
+            throw new TargetAgentDomainException("기수 " + chunk.semesterId() + "가 대상 DB에 없습니다. 뼈대가 반영되지 않았거나 지워졌습니다. 재배포하세요");
+        }
         upsert("UPDATE course SET term_id = ?, title = ?, description = ? WHERE course_id = ?",
                 "INSERT INTO course (term_id, title, description, course_id) VALUES (?, ?, ?, ?)",
                 chunk.semesterId(), subject.title(), subject.description(), subject.id());

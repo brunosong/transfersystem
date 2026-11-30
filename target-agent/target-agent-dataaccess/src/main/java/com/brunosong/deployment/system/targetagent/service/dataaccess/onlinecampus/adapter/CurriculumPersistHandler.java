@@ -6,6 +6,7 @@ import com.brunosong.deployment.system.targetagent.service.dataaccess.onlinecamp
 import com.brunosong.deployment.system.targetagent.service.dataaccess.onlinecampus.mapper.OnlineCampusDataAccessMapper;
 import com.brunosong.deployment.system.targetagent.service.dataaccess.onlinecampus.repository.CurriculumJpaRepository;
 import com.brunosong.deployment.system.targetagent.service.dataaccess.onlinecampus.repository.SemesterJpaRepository;
+import com.brunosong.deployment.system.targetagent.service.domain.exception.TargetAgentDomainException;
 import com.brunosong.deployment.system.targetagent.service.domain.valueobject.ChunkContent;
 import com.brunosong.deployment.system.targetagent.service.dto.message.ApplyOutcome;
 import lombok.RequiredArgsConstructor;
@@ -38,8 +39,10 @@ public class CurriculumPersistHandler {
 
     public ApplyOutcome subjectToLesson(ChunkContent.SubjectChunk chunk) {
 
-        // SemesterEntity 조회
-        SemesterEntity semesterEntity = semesterJpaRepository.findBySemesterId(chunk.semesterId()).orElseThrow();
+        // SemesterEntity 조회. 없으면 뼈대가 이 DB에 없는 것이다(불변식 3). 실패 이유로 그대로 화면에 간다
+        SemesterEntity semesterEntity = semesterJpaRepository.findBySemesterId(chunk.semesterId())
+                .orElseThrow(() -> new TargetAgentDomainException(
+                        "학기 " + chunk.semesterId() + "가 대상 DB에 없습니다. 뼈대가 반영되지 않았거나 지워졌습니다. 재배포하세요"));
 
         // SubjectEntity 저장
         SubjectEntity newSubject = dataAccessMapper.convertToSubject(chunk.subject(), semesterEntity);
