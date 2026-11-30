@@ -95,6 +95,11 @@ deployment-service:
   outbox-scheduler:
     initial-delay: 1000
     fixed-delay: 1000
+  # 응답 기한(코드 기본 10분). 로컬은 재전송을 바로 실험하려고 1분으로 줄인다.
+  # 기한을 넘겼는지는 10초마다 본다(기본 1분이면 실패 표시가 최대 1분 더 늦다)
+  response-deadline:
+    duration: 1m
+    check-interval: 10000
 
 feign:
   client:
