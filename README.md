@@ -60,7 +60,7 @@
 #### 전송 API
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| `POST` | `/api/v1/deployments` | 배포 접수. 아웃박스에 저장까지 하고 `202 Accepted` + `Location` 을 돌려줍니다 |
+| `POST` | `/api/v1/deployments` | 배포 접수. 아웃박스에 저장까지 하고 `202 Accepted` + `Location` 을 돌려줍니다. 같은 커리큘럼을 그 대상에 배포하는 중이면 `409` |
 | `GET` | `/api/v1/deployments?status=&page=&size=` | 배포 목록(최신순, 청크 진행률 포함) |
 | `GET` | `/api/v1/deployments/stats` | 상태별 배포 수 |
 | `GET` | `/api/v1/deployments/{id}` | 배포 상세. 대상과 청크 결과를 담습니다 |

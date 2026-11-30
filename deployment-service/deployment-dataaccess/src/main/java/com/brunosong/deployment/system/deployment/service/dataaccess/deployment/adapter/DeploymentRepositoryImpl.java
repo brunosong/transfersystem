@@ -6,10 +6,12 @@ import com.brunosong.deployment.system.deployment.service.dataaccess.deployment.
 import com.brunosong.deployment.system.deployment.service.dataaccess.deployment.mapper.DeploymentDataAccessMapper;
 import com.brunosong.deployment.system.deployment.service.dataaccess.deployment.repository.DeploymentJpaRepository;
 import com.brunosong.deployment.system.deployment.service.entity.Deployment;
+import com.brunosong.deployment.system.deployment.service.exception.DeploymentConflictException;
 import com.brunosong.deployment.system.deployment.service.ports.output.repository.DeploymentRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +27,9 @@ public class DeploymentRepositoryImpl implements DeploymentRepository {
 
     private final DeploymentJpaRepository deploymentJpaRepository;
     private final DeploymentDataAccessMapper deploymentDataAccessMapper;
+
+    /** 규칙 A: 커리큘럼 × 대상마다 진행 중인 배포는 하나(V16) */
+    private static final String IN_PROGRESS_INDEX = "uk_deployment_in_progress";
 
     private final ChunkJpaRepository chunkJpaRepository;
     private final EntityManager entityManager;
@@ -47,6 +52,16 @@ public class DeploymentRepositoryImpl implements DeploymentRepository {
             deploymentJpaRepository.save(deploymentDataAccessMapper.deploymentToDeploymentEntity(deployment));
         }
         chunkJpaRepository.saveAll(deploymentDataAccessMapper.chunksToChunkEntities(id, deployment.getChunks()));
+
+        // 규칙 A 는 DB 인덱스가 지킨다. 커밋 때 터지면 어느 제약인지 알기 어려워 여기서 미리 써 보고 배포 쪽 말로 바꾼다
+        try {
+            deploymentJpaRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            if (String.valueOf(e.getMessage()).contains(IN_PROGRESS_INDEX)) {
+                throw new DeploymentConflictException("이 커리큘럼을 이 대상에 배포하는 중입니다. 진행 중인 배포가 끝난 뒤에 다시 보내세요");
+            }
+            throw e;
+        }
         return deployment;
     }
 

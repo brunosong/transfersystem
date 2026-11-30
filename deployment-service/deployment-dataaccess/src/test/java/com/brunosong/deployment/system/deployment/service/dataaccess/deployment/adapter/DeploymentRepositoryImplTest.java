@@ -5,6 +5,7 @@ import com.brunosong.deployment.system.deployment.service.dataaccess.deployment.
 import com.brunosong.deployment.system.deployment.service.dataaccess.deployment.repository.DeploymentJpaRepository;
 import com.brunosong.deployment.system.deployment.service.entity.Chunk;
 import com.brunosong.deployment.system.deployment.service.entity.Deployment;
+import com.brunosong.deployment.system.deployment.service.exception.DeploymentConflictException;
 import com.brunosong.deployment.system.deployment.service.valueobject.*;
 import com.brunosong.deployment.system.domain.valueobject.DeploymentId;
 import com.brunosong.deployment.system.domain.valueobject.DeploymentStatus;
@@ -149,12 +150,49 @@ class DeploymentRepositoryImplTest {
         assertEquals(ChunkStatus.SENT, found.getChunks().get(2).getStatus());
     }
 
+    @Test
+    @DisplayName("같은 커리큘럼 × 대상에 진행 중인 배포가 있으면 새 배포를 저장하지 않는다(규칙 A). 다른 대상이면 된다")
+    void secondInProgressDeploymentOnSameTargetIsRejected() {
+        // 확인하는 것: V16 부분 유니크 인덱스가 실제로 막고, 그 오류가 409 로 이어지는 배포 쪽 예외로 바뀐다.
+        //             인덱스 조건(IN_PROGRESS 만)이나 이름이 틀리면 여기서 드러난다
+
+        // 준비: CUR01 → 대상 1 배포가 진행 중이다
+        save(subjectsSent());
+
+        // 실행 + 확인: 같은 커리큘럼을 같은 대상에 하나 더 접수하면 충돌 예외. 아무것도 남지 않는다
+        UUID secondId = UUID.randomUUID();
+        assertThrows(DeploymentConflictException.class, () -> save(accepted(secondId, 1L)));
+        assertTrue(tx.execute(status -> repository.findById(secondId)).isEmpty());
+
+        // 실행 + 확인: 다른 대상(2)이면 동시에 진행해도 된다
+        UUID otherTargetId = UUID.randomUUID();
+        save(accepted(otherTargetId, 2L));
+        assertTrue(tx.execute(status -> repository.findById(otherTargetId)).isPresent());
+    }
+
     private void save(Deployment deployment) {
         tx.executeWithoutResult(status -> repository.save(deployment));
     }
 
     private Deployment find() {
         return tx.execute(status -> repository.findById(DEPLOYMENT_ID).orElseThrow());
+    }
+
+    /** CUR01 을 이 대상에 막 접수한 배포. 뼈대만 나갔다 */
+    private static Deployment accepted(UUID id, long targetId) {
+        Deployment deployment = Deployment.builder()
+                .id(new DeploymentId(id))
+                .sourceId(new SourceId("curriculum-001"))
+                .sourceConfigId(new SourceConfigId(1L))
+                .curriculumId("CUR01")
+                .targetId(new TargetId(targetId))
+                .transType(TransType.MESSAGING)
+                .sourceType(SourceType.CURRICULUM)
+                .dbType(DbType.MONGO)
+                .totalChunkSize(3)
+                .build();
+        deployment.accept(2, NOW);
+        return deployment;
     }
 
     /** 뼈대가 반영되어 과목 둘이 나간 배포 */

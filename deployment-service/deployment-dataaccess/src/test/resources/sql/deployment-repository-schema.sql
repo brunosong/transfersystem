@@ -22,6 +22,11 @@ CREATE TABLE deployment (
     version           BIGINT       NOT NULL DEFAULT 0
 );
 
+-- V16 규칙 A
+CREATE UNIQUE INDEX uk_deployment_in_progress
+    ON deployment (curriculum_id, target_id)
+    WHERE deployment_status = 'IN_PROGRESS';
+
 CREATE TABLE deployment_chunk (
     deployment_id   UUID          NOT NULL REFERENCES deployment (id) ON DELETE CASCADE,
     chunk_no        INTEGER       NOT NULL,

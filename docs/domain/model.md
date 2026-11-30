@@ -177,10 +177,10 @@ stateDiagram-v2
 ```sql
 CREATE UNIQUE INDEX uk_deployment_in_progress
     ON deployment (curriculum_id, target_id)
-    WHERE status = 'IN_PROGRESS';
+    WHERE deployment_status = 'IN_PROGRESS';
 ```
 
-인덱스를 어기면 배포 쪽 오류(409)로 바꾼다. 재전송도 `IN_PROGRESS`로 돌아가므로 같은 인덱스가 지킨다. 이 규칙의 기준은 원본 저장소와 상관없다. 대상에 쓰이는 데이터는 커리큘럼 ID로 구별되기 때문이다.
+인덱스를 어기면 배포 쪽 오류(409)로 바꾼다(2026-11-30, V16. 저장소가 저장 직후 `flush`해서 인덱스 이름으로 알아보고 `DeploymentConflictException`으로 바꾼다). 친절한 오류를 위한 조회(진행 중인 배포로 가는 링크)는 아직 없다. 재전송도 `IN_PROGRESS`로 돌아가므로 같은 인덱스가 지킨다. 이 규칙의 기준은 원본 저장소와 상관없다. 대상에 쓰이는 데이터는 커리큘럼 ID로 구별되기 때문이다.
 
 ### 규칙 B: 재전송은 그 커리큘럼 × 대상의 가장 최근 배포만 할 수 있다
 오래된 실패 배포를 재전송하면 **더 최근 배포가 넣은 내용을 옛날 내용으로 덮어쓴다.** 재전송할 때 더 최근 배포가 있으면 거절(409)하고, 재배포를 안내한다.
