@@ -14,8 +14,8 @@ type NavGroup = { title: string; items: { to: string; label: string; icon: Icon;
 /**
  * 서비스마다 메뉴 묶음 하나. 배포와 저작은 서로 다른 도메인(서비스)이라 메뉴를 섞지 않는다(ADR 0008).
  * 사이드바 위의 선택 상자로 서비스를 고르고, 메뉴는 고른 서비스의 기능만 보인다.
- * 대상 DB도 배포를 받는 쪽(target-agent)이라 따로 탭을 둔다.
- * 어느 탭인지는 주소로 정한다. /authoring 으로 시작하면 저작, /target-db 로 시작하면 대상 DB, 나머지는 배포다
+ * 대상 DB도 배포를 받는 쪽(target-agent)이라 따로 서비스로 둔다.
+ * 어느 서비스인지는 주소로 정한다. /authoring 으로 시작하면 저작, /target-db 로 시작하면 대상 DB, 나머지는 배포다
  */
 const SERVICES: { key: 'deployment' | 'authoring' | 'target'; label: string; home: string; subtitle: string; groups: NavGroup[] }[] = [
   {
