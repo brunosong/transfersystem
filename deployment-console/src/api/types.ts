@@ -169,6 +169,12 @@ export const DEPLOYMENT_STATUSES: DeploymentStatus[] = ['IN_PROGRESS', 'SUCCEEDE
  */
 export type ChunkStatus = 'WAITING' | 'SENT' | 'APPLIED' | 'FAILED'
 
+/**
+ * 실패 종류. REJECTED 는 대상이 안 했다고 알린 것, NO_REPLY 는 기한 안에 응답이 없어 됐는지 모르는 것이다.
+ * 뜻이 달라 화면에서 나눠 보여 준다(docs/ui/screens.md 청크 표)
+ */
+export type FailureKind = 'REJECTED' | 'NO_REPLY'
+
 export interface Progress {
   total: number
   succeeded: number
@@ -182,6 +188,8 @@ export interface Chunk {
   label: string
   status: ChunkStatus
   processedAt: string | null
+  /** 실패한 청크만 값이 있다 */
+  failureKind: FailureKind | null
   errorMessage: string | null
   retryCount: number
 }

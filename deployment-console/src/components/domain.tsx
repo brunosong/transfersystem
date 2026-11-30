@@ -29,23 +29,29 @@ export function TargetName({ target, targetId, targets, className }: { target?: 
 export function ChunkGrid({ chunks, selected, onSelect }: { chunks: Chunk[]; selected?: number | null; onSelect?: (offset: number) => void }) {
   return (
     <div className="flex flex-wrap gap-1">
-      {chunks.map((chunk) => (
+      {chunks.map((chunk) => {
+        // 재전송 중인 칸은 파랑으로 깜박인다. 실패 칸은 색에 더해 ✕(거절)와 ?(응답 없음)로 구별한다(화면 설계 청크 표)
+        const retrying = chunk.status === 'SENT' && chunk.retryCount > 0
+        const description = `#${chunk.chunkOffset} ${chunk.label} · ${chunkStatusLabel(chunk)}`
+        return (
         <button
           key={chunk.chunkOffset}
           type="button"
           onClick={() => onSelect?.(chunk.chunkOffset)}
-          title={`#${chunk.chunkOffset} ${chunk.label} · ${chunkStatusLabel(chunk)}${chunk.processedAt ? ` · ${formatTime(chunk.processedAt)}` : ''}${chunk.retryCount ? ` · 재전송 ${chunk.retryCount}회` : ''}`}
+          title={`${description}${chunk.processedAt ? ` · ${formatTime(chunk.processedAt)}` : ''}${chunk.retryCount ? ` · 재전송 ${chunk.retryCount}회` : ''}`}
           className={clsx(
-            'relative size-5 rounded-[4px] transition',
-            chunkClass(chunk.status),
+            'relative flex size-5 items-center justify-center rounded-[4px] text-[11px] font-bold leading-none text-white transition',
+            retrying ? 'animate-pulse bg-sky-500' : chunkClass(chunk.status),
             chunk.chunkOffset === 0 && 'ring-2 ring-slate-400 ring-offset-1',
-            chunk.status === 'SENT' && chunk.retryCount > 0 && 'animate-pulse bg-amber-300',
             selected === chunk.chunkOffset && 'outline-2 outline-offset-2 outline-brand-600',
             onSelect && 'hover:scale-110',
           )}
-          aria-label={`청크 ${chunk.chunkOffset}`}
-        />
-      ))}
+          aria-label={description}
+        >
+          {chunk.status === 'FAILED' && (chunk.failureKind === 'NO_REPLY' ? '?' : '✕')}
+        </button>
+        )
+      })}
     </div>
   )
 }

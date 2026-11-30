@@ -96,6 +96,8 @@ export function simulate(t: MockDeployment, now: number): DeploymentDetail {
       label: c.label,
       status: state.status,
       processedAt: state.processedAt === null ? null : iso(state.processedAt),
+      // 모의에는 응답 없음이 없다. 실패는 모두 대상이 거절한 것으로 둔다
+      failureKind: state.status === 'FAILED' ? 'REJECTED' : null,
       errorMessage: state.error,
       retryCount: c.attempts.length - 1,
     }

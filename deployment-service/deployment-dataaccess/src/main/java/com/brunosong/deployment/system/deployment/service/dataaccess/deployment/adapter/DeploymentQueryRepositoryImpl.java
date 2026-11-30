@@ -63,6 +63,7 @@ public class DeploymentQueryRepositoryImpl implements DeploymentQueryRepository 
                         chunk.getStatus().name(),
                         // 실패했으면 실패한 시각, 아니면 보낸 시각. 반영된 시각은 기록하지 않는다
                         chunk.getFailedAt() != null ? chunk.getFailedAt() : chunk.getSentAt(),
+                        chunk.getFailureKind() != null ? chunk.getFailureKind().name() : null,
                         chunk.getFailureMessage(),
                         chunk.getAttempt()))
                 .toList();

@@ -27,15 +27,16 @@ public record DeploymentDetailView(
 
     /**
      * 청크 하나. label 은 운영자가 알아볼 이름이다. 과목 이름은 청크 표에 없어서 번호로 보여 준다.
+     * failureKind 는 실패 종류다. 화면은 거절과 응답 없음을 다르게 보여 준다(화면 설계 5장 청크 표).
      * retryCount 는 재전송 횟수다. 첫 시도가 1이므로 시도 번호에서 1을 뺀다. 아직 안 보낸 청크는 시도 번호가 0이라 0으로 둔다.
      */
     public record ChunkView(int chunkOffset, String label, String status, Instant processedAt,
-                            String errorMessage, int retryCount) {
+                            String failureKind, String errorMessage, int retryCount) {
 
         public static ChunkView from(ChunkRecord chunk) {
             String label = chunk.chunkOffset() == 0 ? "뼈대" : "과목 " + chunk.chunkOffset();
             return new ChunkView(chunk.chunkOffset(), label, chunk.status(), chunk.processedAt(),
-                    chunk.errorMessage(), Math.max(0, chunk.attempt() - 1));
+                    chunk.failureKind(), chunk.errorMessage(), Math.max(0, chunk.attempt() - 1));
         }
     }
 }

@@ -53,6 +53,8 @@ function Detail({ deployment: t }: { deployment: DeploymentDetail }) {
 
   const active = isActiveDeployment(t.status)
   const failed = t.chunks.filter((c) => c.status === 'FAILED')
+  const waiting = t.chunks.filter((c) => c.status === 'WAITING').length
+  const skeletonApplied = t.chunks[0]?.status === 'APPLIED'
   const pending = t.progress.total - t.progress.succeeded - t.progress.failed
   const source = sources.data?.find((s) => s.sourceConfigId === t.sourceConfigId)
   const selectedChunk = selected === null ? null : t.chunks[selected]
@@ -108,32 +110,42 @@ function Detail({ deployment: t }: { deployment: DeploymentDetail }) {
             <Legend className="bg-emerald-500" label="성공" />
             <Legend className="bg-rose-500" label="실패" />
             <Legend className="bg-slate-200" label="대기" />
-            <Legend className="bg-amber-300" label="재전송 중" />
+            <Legend className="bg-sky-300" label="응답 기다리는 중" />
+            <Legend className="bg-sky-500" label="재전송 중(깜박임)" />
+            <span>✕ 대상이 거절함 · ? 응답 없음</span>
             <span>테두리 칸(0번)은 뼈대(커리큘럼·학년·학기), 나머지는 과목 하나씩입니다. 칸을 누르면 내용이 보입니다.</span>
           </div>
           {selectedChunk && <ChunkInfo chunk={selectedChunk} />}
         </div>
       </Card>
 
-      {failed.length > 0 && (
+      {t.status === 'FAILED' && (
         <Card>
           <CardHeader
-            title={`실패한 청크 ${failed.length}개`}
-            description="대상 시스템이 돌려준 오류입니다. 원인을 해결한 뒤 실패한 청크만 다시 보낼 수 있습니다."
+            title={failed.length > 0 ? `실패한 청크 ${failed.length}개` : `보내지 못한 과목 ${waiting}개`}
+            description={retryDescription(failed.length, waiting, skeletonApplied)}
             action={
-              <Button onClick={() => retry.mutate(t.deploymentId)} disabled={active || retry.isPending}>
+              <Button onClick={() => retry.mutate(t.deploymentId)} disabled={retry.isPending}>
                 {retry.isPending ? <Loader2 className="size-4 animate-spin" /> : <RotateCw className="size-4" />}
-                실패 청크 다시 보내기
+                재전송
               </Button>
             }
           />
-          {retry.isError && <Notice tone="danger" className="mx-5 mt-4">{retry.error.message}</Notice>}
+          {retry.isError && (
+            <Notice tone="danger" className="mx-5 mt-4">
+              {retry.error.message}{' '}
+              <Link to={redeployHref} className="font-medium underline">
+                다시 배포하기
+              </Link>
+            </Notice>
+          )}
           <ul className="divide-y divide-slate-100">
             {failed.map((c) => (
               <li key={c.chunkOffset} className="flex flex-wrap items-start gap-x-4 gap-y-1 px-5 py-3 text-sm">
                 <Mono className="w-8 text-slate-400">#{c.chunkOffset}</Mono>
                 <span className="w-56 font-medium text-slate-900">{c.label}</span>
-                <Mono className="min-w-0 flex-1 text-rose-700">{c.errorMessage ?? '오류 메시지 없음'}</Mono>
+                <span className="w-24 text-rose-700">{chunkStatusLabel(c)}</span>
+                <span className="min-w-0 flex-1 text-rose-700">{failureText(c)}</span>
                 <span className="text-xs text-slate-400">
                   {formatTime(c.processedAt)}
                   {c.retryCount > 0 && ` · 재전송 ${c.retryCount}회`}
@@ -162,13 +174,13 @@ function Detail({ deployment: t }: { deployment: DeploymentDetail }) {
           {active ? (
             <Button variant="secondary" disabled>
               <RefreshCw className="size-4" />
-              같은 내용으로 다시 배포
+              다시 배포
             </Button>
           ) : (
             <Link to={redeployHref}>
               <Button variant="secondary">
                 <RefreshCw className="size-4" />
-                같은 내용으로 다시 배포
+                다시 배포
               </Button>
             </Link>
           )}
@@ -210,12 +222,34 @@ function ChunkInfo({ chunk }: { chunk: Chunk }) {
           <span>{chunk.retryCount}회</span>
         </>
       )}
-      {chunk.errorMessage && (
+      {chunk.status === 'FAILED' && (
         <>
-          <span className="text-slate-500">오류</span>
-          <Mono className="text-rose-700">{chunk.errorMessage}</Mono>
+          <span className="text-slate-500">실패 이유</span>
+          <span className="text-rose-700">{failureText(chunk)}</span>
         </>
       )}
     </div>
   )
+}
+
+/**
+ * 재전송하면 무엇이 나가는지 미리 알린다(docs/domain/retry.md 3장).
+ * 뼈대가 실패했으면 원인을 하나로 말한다. 과목은 보내지 않았다(화면 설계 청크 표)
+ */
+function retryDescription(failed: number, waiting: number, skeletonApplied: boolean): string {
+  if (!skeletonApplied) {
+    return `뼈대가 실패해 과목 ${waiting}개를 보내지 않았습니다. 재전송하면 뼈대를 다시 보내고, 뼈대가 반영되면 과목이 이어서 나갑니다.`
+  }
+  const parts = []
+  if (failed > 0) parts.push(`실패한 청크 ${failed}개`)
+  if (waiting > 0) parts.push(`아직 보내지 않은 과목 ${waiting}개`)
+  return `재전송하면 ${parts.join('와 ')}를 같은 내용으로 다시 보냅니다. 이미 반영된 것은 건드리지 않습니다.`
+}
+
+/** NO_REPLY 는 대상이 돌려준 말이 없다. 됐는지 모른다는 것을 알린다 */
+function failureText(chunk: Chunk): string {
+  if (chunk.failureKind === 'NO_REPLY') {
+    return '기한 안에 응답이 없었습니다. 반영됐을 수도 있습니다. 늦게 성공 결과가 오면 스스로 반영됨으로 바뀝니다.'
+  }
+  return chunk.errorMessage ?? '대상이 사유를 보내지 않았습니다'
 }

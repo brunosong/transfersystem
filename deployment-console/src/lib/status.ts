@@ -1,4 +1,4 @@
-import type { ChunkStatus, DeploymentStatus } from '../api/types'
+import type { ChunkStatus, DeploymentStatus, FailureKind } from '../api/types'
 
 export type Tone = 'neutral' | 'info' | 'success' | 'danger' | 'warning'
 
@@ -64,14 +64,14 @@ export function chunkClass(status: ChunkStatus | string): string {
 }
 
 /** 운영자에게 보여 주는 청크 상태 이름. 문구는 화면 설계(docs/ui/screens.md 청크 표)를 따른다 */
-export function chunkStatusLabel(chunk: { status: ChunkStatus | string; retryCount: number }): string {
+export function chunkStatusLabel(chunk: { status: ChunkStatus | string; retryCount: number; failureKind?: FailureKind | null }): string {
   switch (chunk.status) {
     case 'APPLIED':
       return '반영됨'
     case 'FAILED':
-      return '실패'
+      return chunk.failureKind === 'NO_REPLY' ? '응답 없음' : '대상이 거절함'
     case 'SENT':
-      return chunk.retryCount > 0 ? '재전송 중' : '응답 기다리는 중'
+      return chunk.retryCount > 0 ? `재전송 중 (시도 ${chunk.retryCount + 1})` : '응답 기다리는 중'
     default:
       return '보내기 전'
   }
