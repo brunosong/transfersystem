@@ -245,6 +245,14 @@ export interface CreateDeploymentResponse {
   chunkCount: number
 }
 
+/** 대상 DB의 표 하나를 그대로. 로컬에서 target-agent 가 답한다(행은 앞쪽 500개까지) */
+export interface TargetTable {
+  name: string
+  totalRows: number
+  columns: string[]
+  rows: (string | number | boolean | null)[][]
+}
+
 export interface RetryDeploymentResponse {
   retriedChunks: number
 }
@@ -275,6 +283,8 @@ export interface ConsoleApi {
   listTargetCurriculums(targetId: number): Promise<TargetCurriculum[]>
   /** 대상에 없으면 404 */
   getTargetCurriculum(targetId: number, curriculumId: string): Promise<TargetCurriculumTree>
+  /** 대상 DB의 표를 그대로 읽는다. 로컬 전용(target-agent local 프로필) */
+  listTargetTables(system: string, environment: string): Promise<TargetTable[]>
 
   // 배포
   listDeployments(query: DeploymentQuery): Promise<Page<DeploymentSummary>>

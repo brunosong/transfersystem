@@ -95,6 +95,17 @@ export function useTargets() {
   return useQuery({ queryKey: keys.targets, queryFn: () => api.listTargets(), staleTime: 30_000 })
 }
 
+/** 대상 DB의 표. 배포가 끝나도 바로 보이게 자주 다시 읽는다 */
+export function useTargetTables(target: { system: string; environment: string } | undefined) {
+  return useQuery({
+    queryKey: ['target-tables', target?.system, target?.environment],
+    queryFn: () => api.listTargetTables(target!.system, target!.environment),
+    enabled: target !== undefined,
+    refetchInterval: 5_000,
+    retry: false,
+  })
+}
+
 export function useTestTarget() {
   const client = useQueryClient()
   return useMutation({

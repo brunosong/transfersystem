@@ -13,6 +13,7 @@ import type {
   Target,
   TargetCurriculum,
   TargetCurriculumTree,
+  TargetTable,
   DeploymentDetail,
   DeploymentSummary,
 } from './types'
@@ -108,6 +109,7 @@ export const httpApi: ConsoleApi = {
   listTargetCurriculums: (targetId) => request<TargetCurriculum[]>(`/api/v1/targets/${targetId}/curriculums`),
   getTargetCurriculum: (targetId, curriculumId) =>
     request<TargetCurriculumTree>(`/api/v1/targets/${targetId}/curriculums/${id(curriculumId)}`),
+  listTargetTables: (system, environment) => request<TargetTable[]>(`/api/v1/target-db/${system}/${environment}/tables`),
 
   // 배포 ────────────────────────────────────────────────────
   listDeployments: ({ status, targetId, sourceId, createdBy, from, to, page = 0, size = 20 }) =>

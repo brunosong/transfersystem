@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { BookOpen, Database, FilePenLine, FlaskConical, History, LayoutDashboard, Library, Plus, RotateCcw, Server, UserRound } from 'lucide-react'
+import { BookOpen, Database, FilePenLine, FlaskConical, History, LayoutDashboard, Library, Plus, RotateCcw, Server, Table2, UserRound } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../api'
 import { resetMockData } from '../api/mock/store'
@@ -28,6 +28,7 @@ const SERVICES: { key: 'deployment' | 'authoring'; label: string; home: string; 
           { to: '/', label: '대시보드', icon: LayoutDashboard, end: true },
           { to: '/contents', label: '콘텐츠', icon: Library },
           { to: '/deployments', label: '배포 이력', icon: History },
+          { to: '/target-db', label: '대상 DB', icon: Table2 },
         ],
       },
       {

@@ -192,6 +192,8 @@ export const mockApi: ConsoleApi = {
 
   // ─── 대상 시스템 ─────────────────────────────────────────────
   listTargets: () => delay(state.targets),
+  // 모의에는 실제 대상 DB가 없다
+  listTargetTables: () => fail(404, '모의 모드에서는 대상 DB를 볼 수 없습니다. 실제 서버로 띄워 주세요'),
 
   testTarget(targetId) {
     const target = state.targets.find((t) => t.targetId === targetId)

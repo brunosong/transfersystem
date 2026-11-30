@@ -10,12 +10,15 @@ export default defineConfig(({ mode }) => {
   const target = env.DEPLOYMENT_SERVICE_URL ?? 'http://localhost:8080'
   // 커리큘럼 편집(저작)은 다른 서비스다(ADR 0008). 아래 '/api' 보다 먼저 와야 이 경로가 저작 서비스로 간다
   const authoring = env.AUTHORING_SERVICE_URL ?? 'http://localhost:8002'
+  // 대상 DB 표 보기는 대상 DB를 아는 target-agent 가 답한다(로컬 전용)
+  const agent = env.TARGET_AGENT_URL ?? 'http://localhost:8001'
   return {
     plugins: [react(), tailwindcss()],
     server: {
       port: 5173,
       proxy: {
         '/api/v1/curricula': authoring,
+        '/api/v1/target-db': agent,
         '/api': target,
         '/healthcheck': target,
       },

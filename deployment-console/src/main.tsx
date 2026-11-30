@@ -15,6 +15,7 @@ import { DeploymentsPage } from './pages/DeploymentsPage'
 import { NewDeploymentPage } from './pages/NewDeploymentPage'
 import { SourcesPage } from './pages/SourcesPage'
 import { TargetCurriculumPage } from './pages/TargetCurriculumPage'
+import { TargetDbPage } from './pages/TargetDbPage'
 import { TargetsPage } from './pages/TargetsPage'
 
 const queryClient = new QueryClient({
@@ -42,6 +43,7 @@ const router = createBrowserRouter([
       { path: 'deployments/new', element: <NewDeploymentPage /> },
       { path: 'deployments/:deploymentId', element: <DeploymentDetailPage /> },
       { path: 'targets/:targetId/curriculums/:curriculumId', element: <TargetCurriculumPage /> },
+      { path: 'target-db', element: <TargetDbPage /> },
       { path: 'settings', element: <Navigate to="/settings/sources" replace /> },
       { path: 'settings/sources', element: <SourcesPage /> },
       { path: 'settings/targets', element: <TargetsPage /> },
