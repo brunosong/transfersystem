@@ -9,7 +9,7 @@
 
 배우고 성장하면서, 방향은 혼자서도 팔 수 있을 정도의 제품을 기준으로 만든다. 처음부터 다시 만들지 않고 지금 시스템을 키운다.
 
-- [ ] **A. 지금 흐름 마무리**: 재전송(가-6), 규칙 A(가-7), [ADR 0010](adr/0010-throttle-target-db-writes.md) 실험 2·3·4·6
+- [ ] **A. 지금 흐름 마무리**: ~~재전송(가-6)~~(2026-11-30), 규칙 A(가-7), [ADR 0010](adr/0010-throttle-target-db-writes.md) 실험 2·3·4·6
 - [ ] **B. Debezium을 처음 들이는 자리: 아웃박스 발행.** 스케줄러가 아웃박스 표를 읽는 대신 Debezium이 Postgres WAL에서 읽어 Kafka로 보낸다(Outbox Event Router). 폴링과 CDC를 재현해서 비교하고 ADR로 남긴다
 - [ ] **C. 화면에서 다루는 DB→DB 동기화.** 화면에서 원본 DB와 표를 고르면 Kafka Connect로 Debezium 커넥터를 만들고, target-agent가 대상마다 매핑해 넣는다. 운영자가 골라 보내는 "배포"와 계속 따라가는 "동기화"는 다른 기능이라, 시작할 때 ADR과 용어를 새로 정한다. 브랜치를 따로 딴다
 
@@ -53,8 +53,9 @@
 - [x] 1단계: 모의 모드로 화면 7개 (대시보드, 원본 저장소, 대상 시스템, 콘텐츠 탐색, 배포 요청, 배포 이력·상세, 대상 데이터 확인)
   - 이전 화면의 사가 표시(단계 타임라인, 보상 시뮬레이션)는 뺐다.
   - 개발 서버·nginx 가 `/api/v1/targets` 를 target-agent 로 넘긴다(`TARGET_AGENT_URL`)
-- [ ] 2단계: 백엔드 API (원본 조회 → 대상 목록 → 배포 요청 보강 → 원본 CRUD → 대상 데이터 조회 → 재전송)
-- [ ] 3단계: 로컬 E2E로 처음부터 끝까지 한 번 돌리기 (Phase 2 환경 필요)
+- [ ] 2단계: 백엔드 API (~~원본 조회~~ → ~~대상 목록~~ → ~~배포 요청 보강~~ → 원본 CRUD → 대상 데이터 조회 → ~~재전송~~(2026-11-30)). 대상 데이터는 아직 표를 그대로 보는 로컬 전용 화면만 있다(2026-11-30, 콘솔의 [대상 DB], target-agent `local` 프로필). 원본과 비교하는 화면(`TargetCurriculumPage`)은 아직 모의 데이터로만 돈다
+- [x] 3단계: 로컬 E2E로 처음부터 끝까지 한 번 돌리기 (2026-11-26 저작에서 공개 → 배포 → 대상 DB, 2026-11-30 콘솔에서 배포·재전송까지. 손으로 돌렸고 자동화는 Phase 4)
+- [x] 서비스를 사이드바 선택 상자로 고른다: 배포, 저작, 대상 DB (2026-11-30)
 
 ## 도메인 설계 문서
 *목표: 용어, 경계, 모델을 먼저 정하고 코드를 그에 맞춘다. 문서는 `docs/domain/`.*
@@ -144,7 +145,7 @@
 - [ ] ~~명령 키를 대상 + 커리큘럼 ID로~~(V7), ~~결과 키를 배포 ID로~~(target-agent가 이미 배포 ID로 보낸다). 남은 것: 대상 쪽 `Thread.sleep(1000)`은 실제 DB 처리 시간 흉내라 지우지 않고 가져가는 간격 설정으로 바꾼다([ADR 0010](adr/0010-throttle-target-db-writes.md))
 - [x] 아웃박스 고치기 ([ADR 0004](adr/0004-transactional-outbox.md)): ~~순번 저장~~(V11 `seq`, 순번대로 한 번에 100개씩 읽기), ~~키 저장~~(V7 `message_key`, `시스템:환경:커리큘럼 ID`), ~~행마다 브로커 응답 확인, 일시적 실패는 다음 주기에 재발행~~(같은 키의 뒤 행은 기다림), ~~내용 대신 참조 저장~~(2026-11-17. 행에는 배포 ID, 청크 번호, 시도와 대상 이름 같은 작은 값만, 발행할 때 내용 표에서 읽음), ~~사가 칸 제거~~(V6에서 `saga_id`, `saga_status` 지움), ~~쓰지 않는 `version` 칸 지우기~~(V14), ~~어드바이저리 락~~(세션 락, `PublishLock`), ~~발행 주기 단축~~(코드 기본값 1초. 로컬도 2026-11-30부터 1초, 전에는 천천히 보려고 30초), ~~오래된 행 정리~~(2026-11-17, `CleanupScheduler`), ~~프로듀서 `max.block.ms` 줄이기~~(로컬 10초. dev는 config-service에서 맞춘다. 브로커가 죽으면 `send()`가 60초까지 막혔다, [시스템 설계 10장](system/architecture.md#10-재-봐야-할-것))
 - [ ] 가. 실패 흐름. 결과가 오지 않거나 실패로 와도 배포가 끝나고, 운영자가 이어서 보낼 수 있게 한다
-  - [ ] 응답 기한 스케줄러 (`NO_REPLY`), 기한 10분은 재서 고치기
+  - [ ] ~~응답 기한 스케줄러 (`NO_REPLY`)~~(가-1~4). 남은 것: 운영 기한 10분을 재서 고치기. 로컬은 재전송 실험용으로 1분, 10초마다 확인(2026-11-30)
     - [x] 가-1. 도메인: `Deployment.expireOverdue(now, 기한)` (2026-11-15)
     - [x] 가-2. 기한이 지난 `SENT` 청크가 있는 배포 찾기 (V5의 부분 인덱스를 쓰도록 상태를 글자 그대로 적음)
     - [x] 가-3. 스케줄러: 1분마다, 배포마다 따로 처리 (`ResponseDeadlineScheduler`, `DeploymentDeadlineHandler`. 기한 `deployment-service.response-deadline.duration` 기본 10m, 주기 `...check-interval` 기본 60000ms)
@@ -160,10 +161,10 @@
 - [ ] 오류 처리 나누기: 결과 소비자는 일시적 오류에서 계속 재시도, 대상은 재시도 후 실패 결과 ([시스템 설계](system/architecture.md#7-일이-잘못됐을-때))
 - [x] 청크 내용 정리 작업, 아웃박스 행 정리 (2026-11-17. `CleanupScheduler`가 1시간마다. 아웃박스는 처리한 지 7일 지난 `COMPLETED`·`FAILED`, 내용은 `SUCCEEDED` 배포와 더 최근 배포가 있는 `FAILED` 배포의 것)
 - [x] Redis 모듈 삭제 (`deployment-cache`, `target-agent-cache`, 2026-11-16 나-3). 포트, 에이전트 `RedisConfig`, 쓰는 곳이 없던 `TargetHandler`, `redis.yml`도 지웠다
-- [ ] target-agent: 같은 커리큘럼을 다른 대상에 보내면 중복 오류(`CURRICULUM_ID` 유일 제약 위반)가 난다. 대상마다 다른 DB에 들어가야 하는데 같은 DB를 고르는 것으로 보인다(2026-11-15 로컬, CUR123을 대상 1과 3에)
+- [x] target-agent: 같은 커리큘럼을 다른 대상에 보내면 중복 오류(`CURRICULUM_ID` 유일 제약 위반)가 난다(2026-11-15 로컬, CUR123을 대상 1과 3에). 2026-11-28에 고쳤다: 온라인캠퍼스 설정이 라우팅 대신 DEV DataSource를 돌려줘서 PROD 명령도 DEV DB에 쓰였다(Phase 1 첫 항목)
 - [ ] 콘솔 nginx 설정(`nginx/default.conf.template`)도 대상 목록(`/api/v1/targets`)을 deployment-service로 보내게 맞추기. 개발 서버(Vite)는 2026-11-15에 바꿨다
 - [ ] 커리큘럼별 배포 이력 조회 (`GET /api/v1/curriculums/{id}/deployments`). 지금은 빈 목록을 돌려준다. 배포 표의 `curriculum_id`(V10)로 대상별 마지막 배포를 모은다
-- [ ] 규칙 B(최근 배포만 재전송), 규칙 C(배포 허용). 규칙 A는 가-7
+- [ ] ~~규칙 B(최근 배포만 재전송)~~(2026-11-30, `DeploymentRetryHandler`가 409), 규칙 C(배포 허용). 규칙 A는 가-7
 - [ ] 대상의 멱등한 반영과 오류 구분 ([대상 규칙](domain/events.md#5-대상이-지켜야-할-규칙)): 잠깐의 오류는 그 자리에서 재시도하고 끝내 안 되면 실패 결과, 해석할 수 없는 명령은 DLT
 - [x] 사가 흔적 정리: `sagaId`, `saga_status`(V6), 아웃박스 `type` 값(V8, `ApplyChunkCommand`), deployment-service의 `saga` 모듈 의존, `infrastructure/saga` 모듈(`SagaStatus`, `SagaStep`, `SagaConstants`)을 지웠다. 사가를 다시 시작하면 새로 만든다([ADR 0003](adr/0003-defer-saga.md))
 
