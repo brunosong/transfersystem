@@ -7,6 +7,7 @@ import com.brunosong.deployment.system.deployment.service.dataaccess.deployment.
 import com.brunosong.deployment.system.deployment.service.dataaccess.deployment.repository.DeploymentJpaRepository;
 import com.brunosong.deployment.system.deployment.service.entity.Deployment;
 import com.brunosong.deployment.system.deployment.service.exception.DeploymentConflictException;
+import com.brunosong.deployment.system.domain.valueobject.TargetId;
 import com.brunosong.deployment.system.deployment.service.ports.output.repository.DeploymentRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -79,9 +80,17 @@ public class DeploymentRepositoryImpl implements DeploymentRepository {
     }
 
     @Override
-    public boolean existsNewer(Deployment deployment) {
-        return deploymentJpaRepository.existsByCurriculumIdAndTargetIdAndCreatedAtAfter(
-                deployment.getCurriculumId(), deployment.getTargetId().getValue(), deployment.getCreatedAt());
+    public Optional<UUID> findNewestNewerId(Deployment deployment) {
+        return deploymentJpaRepository.findFirstByCurriculumIdAndTargetIdAndCreatedAtAfterOrderByCreatedAtDesc(
+                        deployment.getCurriculumId(), deployment.getTargetId().getValue(), deployment.getCreatedAt())
+                .map(DeploymentEntity::getId);
+    }
+
+    @Override
+    public Optional<UUID> findInProgressId(String curriculumId, TargetId targetId) {
+        return deploymentJpaRepository.findFirstByCurriculumIdAndTargetIdAndDeploymentStatus(
+                        curriculumId, targetId.getValue(), DeploymentStatus.IN_PROGRESS)
+                .map(DeploymentEntity::getId);
     }
 
     @Override

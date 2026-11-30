@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { AlertTriangle, Loader2, Search, Send, X } from 'lucide-react'
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { conflictingDeploymentId } from '../api'
 import type { CurriculumDeployment, CurriculumTree, Target } from '../api/types'
 import { LevelCountsLine, TargetName } from '../components/domain'
 import { Button, Card, Input, Mono, Notice, PageHeader, Select, Skeleton } from '../components/ui'
@@ -131,7 +132,19 @@ export function NewDeploymentPage() {
               </label>
             )}
 
-            {create.isError && <Notice tone="danger" title="배포를 요청하지 못했습니다">{create.error.message}</Notice>}
+            {create.isError && (
+              <Notice tone="danger" title="배포를 요청하지 못했습니다">
+                {create.error.message}
+                {conflictingDeploymentId(create.error) && (
+                  <>
+                    {' '}
+                    <Link to={`/deployments/${conflictingDeploymentId(create.error)}`} className="font-medium underline">
+                      진행 중인 배포 보기
+                    </Link>
+                  </>
+                )}
+              </Notice>
+            )}
 
             <div className="flex gap-2 pt-1">
               <Button variant="secondary" onClick={() => navigate(-1)} className="flex-1">

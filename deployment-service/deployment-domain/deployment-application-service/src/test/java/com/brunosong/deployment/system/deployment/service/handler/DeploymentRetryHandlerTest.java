@@ -17,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -40,7 +41,7 @@ class DeploymentRetryHandlerTest {
 
         // 준비: 뼈대가 응답 기한에 걸려 실패한 배포. 더 최근 배포는 없고 내용은 남아 있다
         Deployment deployment = failedOnSkeleton();
-        when(deploymentRepository.existsNewer(deployment)).thenReturn(false);
+        when(deploymentRepository.findNewestNewerId(deployment)).thenReturn(Optional.empty());
         when(chunkPayloadRepository.exists(deployment.getId().getValue())).thenReturn(true);
 
         // 실행
@@ -64,11 +65,13 @@ class DeploymentRetryHandlerTest {
 
         // 준비: 실패한 배포. 그 뒤에 같은 커리큘럼을 같은 대상에 다시 배포했다
         Deployment deployment = failedOnSkeleton();
-        when(deploymentRepository.existsNewer(deployment)).thenReturn(true);
+        UUID newer = UUID.randomUUID();
+        when(deploymentRepository.findNewestNewerId(deployment)).thenReturn(Optional.of(newer));
 
-        // 실행 + 확인: 409 로 이어지는 충돌 예외
+        // 실행 + 확인: 409 로 이어지는 충돌 예외. 화면이 최근 배포로 가는 링크를 보이도록 그 ID 를 담는다
         assertThatThrownBy(() -> handler.retry(deployment.getId().getValue()))
-                .isInstanceOf(DeploymentConflictException.class);
+                .isInstanceOf(DeploymentConflictException.class)
+                .extracting("conflictingDeploymentId").isEqualTo(newer);
 
         // 확인: 상태도 아웃박스도 저장하지 않았다. 도메인이 바꾼 상태는 메모리에만 있다가 버려진다
         verify(deploymentRepository, never()).save(any());

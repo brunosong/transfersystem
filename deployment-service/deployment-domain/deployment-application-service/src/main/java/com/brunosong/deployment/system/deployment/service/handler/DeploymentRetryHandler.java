@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Component
@@ -45,8 +46,9 @@ public class DeploymentRetryHandler {
 
         // 2. 규칙 B: 옛 배포의 내용으로 새 배포가 넣은 내용을 덮어쓰면 안 된다.
         //    여기서 거절하면 1에서 바꾼 상태는 저장되지 않는다
-        if (deploymentRepository.existsNewer(deployment)) {
-            throw new DeploymentConflictException("더 최근 배포가 있어 재전송할 수 없습니다. 재배포하세요");
+        Optional<UUID> newer = deploymentRepository.findNewestNewerId(deployment);
+        if (newer.isPresent()) {
+            throw new DeploymentConflictException("더 최근 배포가 있어 재전송할 수 없습니다. 재배포하세요", newer.get());
         }
         // 3. 같은 내용을 보낸다(불변식 4). 내용이 지워졌으면 원본을 다시 읽지 않고 거절한다
         if (!chunkPayloadRepository.exists(deploymentId)) {

@@ -26,8 +26,8 @@ function delay<T>(value: T): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), 120 + Math.random() * 180))
 }
 
-function fail(status: number, message: string): Promise<never> {
-  return new Promise((_, reject) => setTimeout(() => reject(new ApiError(status, message)), 150))
+function fail(status: number, message: string, deploymentId: string | null = null): Promise<never> {
+  return new Promise((_, reject) => setTimeout(() => reject(new ApiError(status, message, deploymentId)), 150))
 }
 
 const iso = (ms: number) => new Date(ms).toISOString()
@@ -278,7 +278,7 @@ export const mockApi: ConsoleApi = {
     if (!target) return fail(400, '대상 시스템을 찾을 수 없습니다.')
     if (!target.enabled) return fail(422, '배포가 허용되지 않은 대상입니다.')
     const running = state.deployments.find((t) => t.sourceId === request.sourceId && t.targetId === target.targetId && isActive(t, now))
-    if (running) return fail(409, '같은 커리큘럼을 같은 대상으로 보내는 배포가 진행 중입니다.')
+    if (running) return fail(409, '같은 커리큘럼을 같은 대상으로 보내는 배포가 진행 중입니다.', running.deploymentId)
 
     const failing = request.sourceId === FAILING_CURRICULUM_ID
     const deployment = createMockDeployment(

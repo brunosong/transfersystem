@@ -4,6 +4,7 @@ import com.brunosong.deployment.system.deployment.service.entity.Chunk;
 import com.brunosong.deployment.system.deployment.service.entity.Deployment;
 import com.brunosong.deployment.system.deployment.service.helper.deployment.DeploymentPersistHelper;
 import com.brunosong.deployment.system.deployment.service.mapper.DeploymentDataMapper;
+import com.brunosong.deployment.system.deployment.service.ports.output.repository.DeploymentRepository;
 import com.brunosong.deployment.system.deployment.service.outbox.model.DeploymentEventPayload;
 import com.brunosong.deployment.system.deployment.service.outbox.scheduler.DeploymentOutboxHelper;
 import com.brunosong.deployment.system.deployment.service.valueobject.*;
@@ -24,7 +25,7 @@ class DeploymentExecutionHandlerTest {
     private final DeploymentOutboxHelper outboxHelper = mock(DeploymentOutboxHelper.class);
     // 매퍼는 진짜를 쓴다. 페이로드가 실제로 어떻게 만들어지는지까지 본다
     private final DeploymentExecutionHandler handler =
-            new DeploymentExecutionHandler(persistHelper, outboxHelper, new DeploymentDataMapper());
+            new DeploymentExecutionHandler(persistHelper, outboxHelper, new DeploymentDataMapper(), mock(DeploymentRepository.class));
 
 
     @Test

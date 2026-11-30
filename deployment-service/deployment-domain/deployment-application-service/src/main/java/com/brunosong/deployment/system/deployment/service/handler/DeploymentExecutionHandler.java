@@ -3,6 +3,8 @@ package com.brunosong.deployment.system.deployment.service.handler;
 import com.brunosong.deployment.system.deployment.service.entity.Chunk;
 import com.brunosong.deployment.system.domain.DomainConstants;
 import com.brunosong.deployment.system.deployment.service.entity.Deployment;
+import com.brunosong.deployment.system.deployment.service.exception.DeploymentConflictException;
+import com.brunosong.deployment.system.deployment.service.ports.output.repository.DeploymentRepository;
 import com.brunosong.deployment.system.deployment.service.helper.deployment.DeploymentPersistHelper;
 import com.brunosong.deployment.system.deployment.service.mapper.DeploymentDataMapper;
 import com.brunosong.deployment.system.deployment.service.outbox.model.DeploymentEventPayload;
@@ -23,6 +25,7 @@ public class DeploymentExecutionHandler {
     private final DeploymentPersistHelper deploymentPersistHelper;
     private final DeploymentOutboxHelper deploymentOutboxHelper;
     private final DeploymentDataMapper deploymentDataMapper;
+    private final DeploymentRepository deploymentRepository;
 
 
     /**
@@ -32,6 +35,12 @@ public class DeploymentExecutionHandler {
      */
     @Transactional
     public Deployment acceptDeployment(Deployment deployment, List<ChunkContent> chunks) {
+
+        // 0. 규칙 A: 이 커리큘럼을 이 대상에 배포하는 중이면 받지 않는다. 그 배포로 가는 링크를 주려고 먼저 찾는다.
+        //    동시에 들어온 요청은 여기를 둘 다 통과할 수 있다. 그때는 저장할 때 DB 인덱스(V16)가 막는다
+        deploymentRepository.findInProgressId(deployment.getCurriculumId(), deployment.getTargetId()).ifPresent(id -> {
+            throw new DeploymentConflictException("이 커리큘럼을 이 대상에 배포하는 중입니다. 진행 중인 배포가 끝난 뒤에 다시 보내세요", id);
+        });
 
         // 1. 도메인에 접수를 맡긴다. 뼈대는 SENT, 과목은 WAITING, 배포는 IN_PROGRESS 가 되고
         //    지금 보낼 청크(뼈대 하나)를 돌려받는다. 과목 수 = 전체 청크 - 뼈대 1

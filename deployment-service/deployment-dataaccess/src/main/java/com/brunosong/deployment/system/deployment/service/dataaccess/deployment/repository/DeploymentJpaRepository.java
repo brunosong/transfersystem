@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -17,7 +18,11 @@ public interface DeploymentJpaRepository extends JpaRepository<DeploymentEntity,
 
     Page<DeploymentEntity> findAllByDeploymentStatus(DeploymentStatus deploymentStatus, Pageable pageable);
 
-    boolean existsByCurriculumIdAndTargetIdAndCreatedAtAfter(String curriculumId, Long targetId, LocalDateTime createdAt);
+    Optional<DeploymentEntity> findFirstByCurriculumIdAndTargetIdAndCreatedAtAfterOrderByCreatedAtDesc(
+            String curriculumId, Long targetId, LocalDateTime createdAt);
+
+    Optional<DeploymentEntity> findFirstByCurriculumIdAndTargetIdAndDeploymentStatus(
+            String curriculumId, Long targetId, DeploymentStatus deploymentStatus);
 
     @Query("select t.deploymentStatus as status, count(t) as total from DeploymentEntity t group by t.deploymentStatus")
     List<StatusCount> countByStatus();

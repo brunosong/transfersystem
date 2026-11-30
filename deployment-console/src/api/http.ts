@@ -18,11 +18,15 @@ import type {
   DeploymentSummary,
 } from './types'
 
-/** 백엔드가 돌려준 오류. ErrorDTO(code, message) 를 그대로 담는다. */
+/**
+ * 백엔드가 돌려준 오류. ErrorDTO(code, message) 를 그대로 담는다.
+ * 409 는 부딪힌 배포의 ID(deploymentId)를 함께 줄 때가 있다. 화면이 그 배포로 가는 링크를 보여 준다
+ */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly deploymentId: string | null = null,
   ) {
     super(message)
     this.name = 'ApiError'
@@ -31,6 +35,11 @@ export class ApiError extends Error {
 
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
+}
+
+/** 409 로 거절됐고 부딪힌 배포를 알면 그 ID. 아니면 null */
+export function conflictingDeploymentId(error: unknown): string | null {
+  return error instanceof ApiError && error.status === 409 ? error.deploymentId : null
 }
 
 interface RequestOptions {
@@ -53,7 +62,7 @@ async function request<T>(path: string, { method = 'GET', body, requestedBy }: R
   }
   if (!response.ok) {
     const error = await response.json().catch(() => null)
-    throw new ApiError(response.status, error?.message ?? `요청이 실패했습니다 (${response.status})`)
+    throw new ApiError(response.status, error?.message ?? `요청이 실패했습니다 (${response.status})`, error?.deploymentId ?? null)
   }
   if (response.status === 204) return undefined as T
   return response.json() as Promise<T>

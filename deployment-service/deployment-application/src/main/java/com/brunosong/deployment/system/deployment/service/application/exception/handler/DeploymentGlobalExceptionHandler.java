@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -47,12 +48,17 @@ public class DeploymentGlobalExceptionHandler extends GlobalExceptionHandler {
         return error(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage());
     }
 
+    /** 409 의 몸. 부딪힌 배포의 ID 가 있으면 화면이 그 배포로 가는 링크를 보여 준다 */
+    public record ConflictErrorDTO(String code, String message, UUID deploymentId) {
+    }
+
     @ResponseBody
     @ExceptionHandler(value = {DeploymentConflictException.class})
     @ResponseStatus(HttpStatus.CONFLICT)
-    public ErrorDTO handleConflict(DeploymentConflictException exception) {
+    public ConflictErrorDTO handleConflict(DeploymentConflictException exception) {
         log.info(exception.getMessage());
-        return error(HttpStatus.CONFLICT, exception.getMessage());
+        return new ConflictErrorDTO(HttpStatus.CONFLICT.getReasonPhrase(), exception.getMessage(),
+                exception.getConflictingDeploymentId());
     }
 
     /**

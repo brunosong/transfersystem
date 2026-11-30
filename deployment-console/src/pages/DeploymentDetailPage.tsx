@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, RefreshCw, RotateCw, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { isNotFound } from '../api'
+import { conflictingDeploymentId, isNotFound } from '../api'
 import type { Chunk, DeploymentDetail } from '../api/types'
 import { ChunkGrid, TargetName, DeploymentStatusBadge } from '../components/domain'
 import { Button, Card, CardHeader, CopyButton, EmptyState, ErrorState, Mono, Notice, ProgressBar, Skeleton } from '../components/ui'
@@ -134,6 +134,14 @@ function Detail({ deployment: t }: { deployment: DeploymentDetail }) {
           {retry.isError && (
             <Notice tone="danger" className="mx-5 mt-4">
               {retry.error.message}{' '}
+              {conflictingDeploymentId(retry.error) && (
+                <>
+                  <Link to={`/deployments/${conflictingDeploymentId(retry.error)}`} className="font-medium underline">
+                    최근 배포 보기
+                  </Link>
+                  {' · '}
+                </>
+              )}
               <Link to={redeployHref} className="font-medium underline">
                 다시 배포하기
               </Link>
