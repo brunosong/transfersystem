@@ -13,9 +13,10 @@ type NavGroup = { title: string; items: { to: string; label: string; icon: Icon;
 
 /**
  * 서비스마다 탭 하나. 배포와 저작은 서로 다른 도메인(서비스)이라 메뉴를 섞지 않는다(ADR 0008).
- * 어느 탭인지는 주소로 정한다. /authoring 으로 시작하면 저작, 나머지는 배포다
+ * 대상 DB도 배포를 받는 쪽(target-agent)이라 따로 탭을 둔다.
+ * 어느 탭인지는 주소로 정한다. /authoring 으로 시작하면 저작, /target-db 로 시작하면 대상 DB, 나머지는 배포다
  */
-const SERVICES: { key: 'deployment' | 'authoring'; label: string; home: string; subtitle: string; groups: NavGroup[] }[] = [
+const SERVICES: { key: 'deployment' | 'authoring' | 'target'; label: string; home: string; subtitle: string; groups: NavGroup[] }[] = [
   {
     key: 'deployment',
     label: '배포',
@@ -28,7 +29,6 @@ const SERVICES: { key: 'deployment' | 'authoring'; label: string; home: string; 
           { to: '/', label: '대시보드', icon: LayoutDashboard, end: true },
           { to: '/contents', label: '콘텐츠', icon: Library },
           { to: '/deployments', label: '배포 이력', icon: History },
-          { to: '/target-db', label: '대상 DB', icon: Table2 },
         ],
       },
       {
@@ -47,11 +47,20 @@ const SERVICES: { key: 'deployment' | 'authoring'; label: string; home: string; 
     subtitle: '커리큘럼을 만들고 고친다',
     groups: [{ title: '저작', items: [{ to: '/authoring', label: '커리큘럼', icon: FilePenLine }] }],
   },
+  {
+    key: 'target',
+    label: '대상 DB',
+    home: '/target-db',
+    subtitle: '대상에 실제로 들어간 데이터',
+    groups: [{ title: '대상 DB', items: [{ to: '/target-db', label: '표 보기', icon: Table2 }] }],
+  },
 ]
 
 function useCurrentService() {
   const { pathname } = useLocation()
-  return pathname.startsWith('/authoring') ? SERVICES[1] : SERVICES[0]
+  if (pathname.startsWith('/authoring')) return SERVICES[1]
+  if (pathname.startsWith('/target-db')) return SERVICES[2]
+  return SERVICES[0]
 }
 
 export function Layout() {
