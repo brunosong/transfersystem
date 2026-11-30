@@ -44,6 +44,11 @@ public class ChunkPayloadRepositoryImpl implements ChunkPayloadRepository {
     }
 
     @Override
+    public boolean exists(UUID deploymentId) {
+        return chunkPayloadJpaRepository.existsById_DeploymentId(deploymentId);
+    }
+
+    @Override
     public int deleteNotRetryable() {
         return chunkPayloadJpaRepository.deleteNotRetryable();
     }

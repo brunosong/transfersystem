@@ -3,6 +3,7 @@ package com.brunosong.deployment.system.deployment.service.application.exception
 import com.brunosong.deployment.system.application.handler.ErrorDTO;
 import com.brunosong.deployment.system.application.handler.GlobalExceptionHandler;
 import com.brunosong.deployment.system.deployment.service.exception.MaterialNotFoundException;
+import com.brunosong.deployment.system.deployment.service.exception.DeploymentConflictException;
 import com.brunosong.deployment.system.deployment.service.exception.DeploymentDomainException;
 import com.brunosong.deployment.system.deployment.service.exception.DeploymentNotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +44,14 @@ public class DeploymentGlobalExceptionHandler extends GlobalExceptionHandler {
     public ErrorDTO handleDomain(DeploymentDomainException exception) {
         log.warn(exception.getMessage());
         return error(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage());
+    }
+
+    @ResponseBody
+    @ExceptionHandler(value = {DeploymentConflictException.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorDTO handleConflict(DeploymentConflictException exception) {
+        log.info(exception.getMessage());
+        return error(HttpStatus.CONFLICT, exception.getMessage());
     }
 
     @ResponseBody

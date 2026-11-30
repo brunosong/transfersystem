@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,6 +16,8 @@ import java.util.UUID;
 public interface DeploymentJpaRepository extends JpaRepository<DeploymentEntity, UUID> {
 
     Page<DeploymentEntity> findAllByDeploymentStatus(DeploymentStatus deploymentStatus, Pageable pageable);
+
+    boolean existsByCurriculumIdAndTargetIdAndCreatedAtAfter(String curriculumId, Long targetId, LocalDateTime createdAt);
 
     @Query("select t.deploymentStatus as status, count(t) as total from DeploymentEntity t group by t.deploymentStatus")
     List<StatusCount> countByStatus();

@@ -3,6 +3,7 @@ package com.brunosong.deployment.system.deployment.service.application.rest;
 import com.brunosong.deployment.system.domain.valueobject.DeploymentStatus;
 import com.brunosong.deployment.system.deployment.service.dto.create.CreateDeploymentResponse;
 import com.brunosong.deployment.system.deployment.service.dto.create.DeploymentRequest;
+import com.brunosong.deployment.system.deployment.service.dto.create.RetryDeploymentResponse;
 import com.brunosong.deployment.system.deployment.service.dto.query.PageView;
 import com.brunosong.deployment.system.deployment.service.dto.query.DeploymentDetailView;
 import com.brunosong.deployment.system.deployment.service.dto.query.DeploymentSearchCondition;
@@ -42,6 +43,16 @@ public class DeploymentController {
         return ResponseEntity.accepted()
                 .location(URI.create("/api/v1/deployments/" + response.deploymentId()))
                 .body(response);
+    }
+
+    /**
+     * 실패한 배포를 재전송한다. 새 배포를 만들지 않고 실패한 청크만 같은 내용으로 다시 보낸다.
+     * 접수처럼 아웃박스에 넣고 바로 돌아오므로 202 를 돌려준다.
+     * 실패한 배포가 아니면 422, 더 최근 배포가 있거나 내용이 지워졌으면 409 다.
+     */
+    @PostMapping("/{deploymentId}/retry")
+    public ResponseEntity<RetryDeploymentResponse> retryDeployment(@PathVariable UUID deploymentId) {
+        return ResponseEntity.accepted().body(deploymentApplicationService.retryDeployment(deploymentId));
     }
 
     @GetMapping

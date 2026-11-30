@@ -16,6 +16,9 @@ public interface DeploymentRepository {
     /** 이 시각 전에 보낸 뒤 아직 응답을 기다리는 청크가 있는 배포의 ID */
     List<UUID> findIdsWithChunksSentBefore(Instant sentBefore);
 
+    /** 같은 커리큘럼 × 대상에 이 배포보다 나중에 만든 배포가 있는가(규칙 B) */
+    boolean existsNewer(Deployment deployment);
+
     Optional<List<Deployment>> findAll();
 
     void updateDeploymentSendResult(Deployment deployment);

@@ -16,6 +16,8 @@ public interface ChunkPayloadJpaRepository extends JpaRepository<ChunkPayloadEnt
 
     List<ChunkPayloadEntity> findAllById_DeploymentIdAndId_ChunkNoInOrderById_ChunkNoAsc(UUID deploymentId, Collection<Integer> chunkNos);
 
+    boolean existsById_DeploymentId(UUID deploymentId);
+
     /**
      * 다시 보낼 일이 없는 배포의 내용을 지운다.
      * 더 최근 배포는 같은 커리큘럼 × 대상에서 만든 시각이 더 늦은 배포다(규칙 B: 재전송은 가장 최근 배포만).

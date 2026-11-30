@@ -64,6 +64,7 @@
 | `GET` | `/api/v1/deployments?status=&page=&size=` | 배포 목록(최신순, 청크 진행률 포함) |
 | `GET` | `/api/v1/deployments/stats` | 상태별 배포 수 |
 | `GET` | `/api/v1/deployments/{id}` | 배포 상세. 대상과 청크 결과를 담습니다 |
+| `POST` | `/api/v1/deployments/{id}/retry` | 재전송. 실패한 청크만 같은 내용으로 다시 보냅니다. `202`, 실패가 아니면 `422`, 더 최근 배포가 있거나 내용이 지워졌으면 `409` ([재전송](docs/domain/retry.md)) |
 | `GET` | `/api/v1/source-configs` | 원본 저장소 설정 목록(접속 계정 제외) |
 | `GET` | `/api/v1/source-configs/{id}/curriculums?q=&page=&size=` | 원본의 커리큘럼 목록(커리큘럼 ID나 제목으로 검색) |
 | `GET` | `/api/v1/source-configs/{id}/curriculums/{curriculumId}` | 커리큘럼 트리(과목까지), 단계별 개수, 예상 청크 수 |

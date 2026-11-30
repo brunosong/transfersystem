@@ -64,6 +64,12 @@ public class DeploymentRepositoryImpl implements DeploymentRepository {
     }
 
     @Override
+    public boolean existsNewer(Deployment deployment) {
+        return deploymentJpaRepository.existsByCurriculumIdAndTargetIdAndCreatedAtAfter(
+                deployment.getCurriculumId(), deployment.getTargetId().getValue(), deployment.getCreatedAt());
+    }
+
+    @Override
     public Optional<List<Deployment>> findAll() {
         return Optional.of(deploymentJpaRepository.findAll().stream().map(deploymentDataAccessMapper::deploymentEntityToDeployment)
                 .collect(Collectors.toList()));
