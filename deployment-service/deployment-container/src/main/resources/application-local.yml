@@ -90,11 +90,11 @@ logging:
 deployment-service:
   data-migration-request-topic-name: data-migration-request
   data-migration-response-topic-name: data-migration-response
-  # 로컬은 흐름을 천천히 보려고 30초로 늘렸다(코드 기본값 1초). 빠르게 볼 때는 실행 인자로
-  # --deployment-service.outbox-scheduler.fixed-delay=1000 을 넘긴다
+  # 아웃박스는 1초마다 읽는다(보통 1초 안팎). 30초로 두었더니 배포 하나가 발행만 기다리느라 1분 가까이 걸렸다.
+  # 대상 DB를 천천히 쓰게 하는 일은 아웃박스가 아니라 대상의 컨슈머가 한다(ADR 0010)
   outbox-scheduler:
-    initial-delay: 30000
-    fixed-delay: 30000
+    initial-delay: 1000
+    fixed-delay: 1000
 
 feign:
   client:
