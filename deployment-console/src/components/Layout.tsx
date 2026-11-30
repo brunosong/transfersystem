@@ -1,18 +1,19 @@
 import clsx from 'clsx'
 import { BookOpen, Database, FilePenLine, FlaskConical, History, LayoutDashboard, Library, Plus, RotateCcw, Server, Table2, UserRound } from 'lucide-react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { resetMockData } from '../api/mock/store'
 import { useHealth } from '../hooks/queries'
 import { OPERATORS, setCurrentUser, useCurrentUser } from '../lib/user'
-import { Button } from './ui'
+import { Button, Select } from './ui'
 
 type Icon = typeof Plus
 
 type NavGroup = { title: string; items: { to: string; label: string; icon: Icon; end?: boolean }[] }
 
 /**
- * 서비스마다 탭 하나. 배포와 저작은 서로 다른 도메인(서비스)이라 메뉴를 섞지 않는다(ADR 0008).
+ * 서비스마다 메뉴 묶음 하나. 배포와 저작은 서로 다른 도메인(서비스)이라 메뉴를 섞지 않는다(ADR 0008).
+ * 사이드바 위의 선택 상자로 서비스를 고르고, 메뉴는 고른 서비스의 기능만 보인다.
  * 대상 DB도 배포를 받는 쪽(target-agent)이라 따로 탭을 둔다.
  * 어느 탭인지는 주소로 정한다. /authoring 으로 시작하면 저작, /target-db 로 시작하면 대상 DB, 나머지는 배포다
  */
@@ -86,10 +87,14 @@ function Sidebar() {
           <Library className="size-4" strokeWidth={2.5} />
         </div>
         <div className="leading-tight">
-          <p className="text-[15px] font-semibold tracking-tight">콘텐츠 콘솔 · {service.label}</p>
+          <p className="text-[15px] font-semibold tracking-tight">콘텐츠 콘솔</p>
           <p className="text-[11px] text-slate-500">{service.subtitle}</p>
         </div>
       </Link>
+
+      <div className="px-4">
+        <ServiceSelect current={service.key} />
+      </div>
 
       <nav className="mt-4 flex flex-col gap-5 px-3">
         {service.groups.map((group) => (
@@ -169,8 +174,12 @@ function TopBar() {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur">
       <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-8">
-        <ServiceTabs current={service.key} />
-        {/* 사람과 서버 연결 표시, 새 배포는 배포 서비스의 것이라 배포 탭에서만 보인다 */}
+        {/* 넓은 화면에서는 사이드바에 선택 상자가 있다. 좁은 화면에서는 여기에 둔다 */}
+        <div className="lg:hidden">
+          <ServiceSelect current={service.key} />
+        </div>
+        <div className="hidden lg:block" />
+        {/* 사람과 서버 연결 표시, 새 배포는 배포 서비스의 것이라 배포를 골랐을 때만 보인다 */}
         {service.key === 'deployment' && (
           <div className="flex items-center gap-3">
             <ConnectionIndicator />
@@ -183,7 +192,7 @@ function TopBar() {
           </div>
         )}
       </div>
-      {/* 좁은 화면에서는 사이드바 대신 지금 탭의 메뉴를 한 줄로 보인다 */}
+      {/* 좁은 화면에서는 사이드바 대신 고른 서비스의 메뉴를 한 줄로 보인다 */}
       <nav className="flex items-center gap-1 overflow-x-auto px-4 pb-2 lg:hidden">
         {service.groups.flatMap((g) => g.items).map((item) => (
           <NavLink
@@ -202,22 +211,17 @@ function TopBar() {
   )
 }
 
-function ServiceTabs({ current }: { current: string }) {
+/** 서비스를 고르면 그 서비스의 첫 화면으로 간다 */
+function ServiceSelect({ current }: { current: string }) {
+  const navigate = useNavigate()
   return (
-    <nav className="flex h-full items-end gap-1" aria-label="서비스">
+    <Select value={current} onChange={(e) => navigate(SERVICES.find((s) => s.key === e.target.value)!.home)} aria-label="서비스" className="w-full font-medium">
       {SERVICES.map((service) => (
-        <Link
-          key={service.key}
-          to={service.home}
-          className={clsx(
-            '-mb-px border-b-2 px-4 pb-4 text-sm font-semibold transition',
-            current === service.key ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500 hover:text-slate-800',
-          )}
-        >
+        <option key={service.key} value={service.key}>
           {service.label}
-        </Link>
+        </option>
       ))}
-    </nav>
+    </Select>
   )
 }
 
