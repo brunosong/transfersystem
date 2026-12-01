@@ -254,15 +254,15 @@ flowchart LR
 - **`target-agent-messaging`**: Kafka 요청 리스너와 결과 응답 퍼블리셔.
 
 ### 3. `deployment-service`
-- **`deployment-application`**: REST API. 전송 접수와 조회 API(아래 표)를 제공합니다.
+- **`deployment-application`**: REST API. 배포 접수와 조회 API(아래 표)를 제공합니다.
 - **`deployment-container`**: 메인 설정 및 서비스.
-- **`deployment-dataaccess`**: 전송 및 자재 데이터 관리.
+- **`deployment-dataaccess`**: 배포, 청크, 청크 내용, 아웃박스 표 접근(PostgreSQL)과 원본(Mongo) 읽기.
 - **`deployment-domain`**
-  - **`deployment-domain-core`**: 전송 관련 도메인 모델 및 핵심 로직.
+  - **`deployment-domain-core`**: 배포 도메인 모델(`Deployment`, 청크, 불변식)과 핵심 로직.
   - **`deployment-application-service`**: 유스케이스, 포트, Outbox 처리.
 - **`deployment-messaging`**: 아웃박스 메시지 퍼블리셔와 결과 응답 리스너.
 
-#### 전송 API
+#### 배포 API
 | 메서드 | 경로 | 설명 |
 |---|---|---|
 | `POST` | `/api/v1/deployments` | 배포 접수. 아웃박스에 저장까지 하고 `202 Accepted` + `Location` 을 돌려줍니다. 같은 커리큘럼을 그 대상에 배포하는 중이면 `409` |
@@ -289,7 +289,7 @@ flowchart LR
 - **대상 데이터 확인**: 대상에 실제로 들어간 트리를 원본과 개수·과목 단위로 비교
 - **모의 데이터 모드**: 백엔드 없이 브라우저 안에서 위 흐름이 모두 돕니다. 만든 데이터는 브라우저에 남고 사이드바에서 초기화합니다. `CUR-FAIL-01` 을 배포하면 청크 두 개가 실패하고, 호스트에 `down` 이 들어간 원본은 연결에 실패합니다.
 
-> 실제 모드에서는 새 배포(원본·커리큘럼·대상 고르기, 접수)와 배포 이력·상세가 돕니다(2026-11-15). 원본 저장소 추가·수정·연결 테스트, 대상 연결 확인·켜기/끄기, 재전송, 대상 데이터 확인은 아직 백엔드에 API가 없습니다(기획 문서 4장).
+> 실제 모드에서는 새 배포, 배포 이력·상세, 재전송, 대상 DB 보기가 돕니다(2026-11-30). 원본 저장소 추가·수정·연결 테스트, 대상 연결 확인·켜기/끄기, 대상 데이터 비교는 아직 백엔드에 API가 없습니다(기획 문서 4장).
 
 ### 5. `config-service`
 - Spring Cloud Config 서버. 각 서비스의 설정 파일을 중앙에서 제공합니다.
