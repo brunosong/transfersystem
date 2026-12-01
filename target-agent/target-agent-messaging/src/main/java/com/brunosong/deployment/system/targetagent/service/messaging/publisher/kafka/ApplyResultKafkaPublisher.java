@@ -24,7 +24,7 @@ public class ApplyResultKafkaPublisher implements ApplyResultPublisher {
 
         ApplyResult result = targetAgentMessagingDataMapper.toApplyResult(resultMessage);
 
-        String topicName = targetAgentConfigData.getDataMigrationResponseTopicName();
+        String topicName = targetAgentConfigData.getApplyResultTopicName();
 
         kafkaTemplate.send(topicName, result.getDeploymentId(), result)
                 .whenComplete((sendResult, ex) -> {

@@ -13,6 +13,6 @@ import java.util.List;
 @Component
 @ConfigurationProperties(prefix = "deployment-service")
 public class DeploymentServiceProperties {
-    private String dataMigrationRequestTopicName;
-    private String dataMigrationResponseTopicName;
+    private String applyCommandTopicName;
+    private String applyResultTopicName;
 }

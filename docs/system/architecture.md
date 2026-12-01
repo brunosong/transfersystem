@@ -350,7 +350,7 @@ A'에서는 아웃박스 행이 남아 있는 동안 내용이 두 곳에 있었
 | 지금 | 바꿀 것 |
 |---|---|
 | 스키마 파일의 `DROP` + `sql.init.mode: always` | Flyway |
-| 토픽 `data-migration-request`, `data-migration-response` (파티션 3) | 4절의 토픽 |
+| 토픽 `deployment-apply-command`, `deployment-apply-result` (파티션 3) | 4절의 토픽 |
 | `max.request.size: 15000000`, `KAFKA_MESSAGE_MAX_BYTES: 15728640` | 1MB |
 | 압축 없음 | `lz4` |
 | ~~발행 주기 10초~~ | 1초. 코드 기본값으로 두었다(2026-11-16). 로컬은 흐름을 눈으로 보려고 30초로 늘려 둔다 |

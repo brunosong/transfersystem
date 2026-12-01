@@ -55,7 +55,7 @@ public class DeploymentRequestKafkaMessagePublisher implements DeploymentRequest
             return PublishResult.GIVE_UP;
         }
 
-        String topicName = deploymentServiceConfigData.getDataMigrationRequestTopicName();
+        String topicName = deploymentServiceConfigData.getApplyCommandTopicName();
         try {
             // 키는 행을 넣을 때 정했다. 같은 커리큘럼 × 대상은 같은 파티션으로 간다
             RecordMetadata metadata = kafkaTemplate.send(topicName, deploymentOutboxMessage.getMessageKey(), command)

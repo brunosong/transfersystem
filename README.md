@@ -37,8 +37,8 @@ flowchart LR
 
     subgraph KAFKA["Kafka"]
         direction TB
-        T1["<code>data-migration-request</code><br/>반영 명령 · 키: 대상:환경:커리큘럼"]
-        T2["<code>data-migration-response</code><br/>반영 결과 · 키: 배포 ID"]
+        T1["<code>deployment-apply-command</code><br/>반영 명령 · 키: 대상:환경:커리큘럼"]
+        T2["<code>deployment-apply-result</code><br/>반영 결과 · 키: 배포 ID"]
     end
 
     subgraph AGENT["대상 에이전트 (target-agent)"]

@@ -20,7 +20,7 @@ public class ApplyResultKafkaListener {
     private final ApplyResultMessageListener applyResultMessageListener;
     private final DeploymentMessagingDataMapper deploymentMessagingDataMapper;
 
-    @KafkaListener(topics = "${deployment-service.data-migration-response-topic-name}")
+    @KafkaListener(topics = "${deployment-service.apply-result-topic-name}")
     public void receive(@Payload List<ApplyResult> message,
                         @Header(KafkaHeaders.RECEIVED_KEY) List<String> keys,
                         @Header(KafkaHeaders.RECEIVED_PARTITION) List<Integer> partitions,

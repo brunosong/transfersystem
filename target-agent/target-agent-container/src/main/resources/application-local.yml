@@ -110,8 +110,8 @@ logging:
 
 
 target-agent:
-  data-migration-request-topic-name: data-migration-request
-  data-migration-response-topic-name: data-migration-response
+  apply-command-topic-name: deployment-apply-command
+  apply-result-topic-name: deployment-apply-result
   target-servers:
     - BRUNOSONG_ONLINE_CAMPUS
     - BRUNOSONG_BOOTCAMP

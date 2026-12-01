@@ -8,5 +8,5 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @ConfigurationProperties(prefix = "deployment-service")
 public class DeploymentServiceConfigData {
-    private String dataMigrationRequestTopicName;
+    private String applyCommandTopicName;
 }

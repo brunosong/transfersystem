@@ -131,7 +131,7 @@
 - [x] 이름 바꾸기 1: 배포 쪽 클래스, 필드, 패키지, REST 경로, DB 이름(`V3`), 화면의 API 타입 ([용어집](domain/glossary.md), [컨텍스트 맵](domain/context-map.md))
 - [x] 이름 바꾸기 2: 모듈과 서비스 이름(`transfer-service` → `deployment-service`), 루트 패키지, 설정 키, 이미지, k8s
 - [x] 이름 바꾸기 3: `data-migration-service` → `target-agent`, `DataMigration*` 코드 이름, 표 `targets`
-- [ ] 토픽 이름(`data-migration-request`, `data-migration-response`)은 아웃박스를 바꿀 때 대상별 토픽으로 함께 바꾼다
+- [x] ~~토픽 이름(`data-migration-request`, `data-migration-response`)~~ → `deployment-apply-command`, `deployment-apply-result` (2026-12-01). 대상별 토픽으로 나누는 것은 아웃박스를 바꿀 때 따로 본다
 - [x] `Deployment` 애그리거트: 상태 기계(`IN_PROGRESS`, `SUCCEEDED`, `FAILED`), 청크 상태와 시도 번호, 결과 처리 규칙, `@Version`. 2026-11-15에 접수(`accept`)와 결과 처리(`recordSuccess`/`recordFailure`)에 연결했다. 새 배포는 `Deployment.create`로만 만든다
 - [x] `SourceContentData`를 `SourceDocument`(꺼낸 문서), `Curriculum`(트리 값 객체), 청크로 나누고, 청크로 나누는 일을 배포로 옮기기 ([원본 읽기 7장](system/source-read.md#7-원본-문서-커리큘럼-청크를-나눈다)). `totalChunkSize` 0 버그도 함께 풀린다
 - [ ] 뼈대 성공 후 과목 발행 (불변식 3), 청크 내용 보관 (불변식 4). 지금 접수 코드는 뼈대와 과목을 한꺼번에 아웃박스에 넣는다. 이를 대신할 방식은 [ADR 0007](adr/0007-independent-chunks.md)에서 검토하고 기각했다. 내용을 어디에 둘지는 A'(내용 표 + 아웃박스는 당분간 전체)로 시작해 2026-11-17에 A(아웃박스는 참조만)로 옮겼다([시스템 설계 6장](system/architecture.md#청크-내용은-어디에-두나))

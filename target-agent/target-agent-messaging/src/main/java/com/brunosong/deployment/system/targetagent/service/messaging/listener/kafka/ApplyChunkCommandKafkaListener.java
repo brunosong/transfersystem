@@ -33,7 +33,7 @@ public class ApplyChunkCommandKafkaListener {
     // 컨테이너 팩토리를 지정하지 않는다. 부트가 만든 기본 팩토리를 쓰고, 거기에
     // kafka-support 의 공통 에러 핸들러가 붙는다. 전에는 서비스가 자기 팩토리를
     // 따로 만들면서 그 정책이 안 붙어 이 리스너만 DLT 가 없었다
-    @KafkaListener(topics = "${target-agent.data-migration-request-topic-name}")
+    @KafkaListener(topics = "${target-agent.apply-command-topic-name}")
     public void receive(@Payload List<ApplyChunkCommand> message,
                         @Header(KafkaHeaders.RECEIVED_KEY) List<String> keys,
                         @Header(KafkaHeaders.RECEIVED_PARTITION) List<Integer> partitions,

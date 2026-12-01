@@ -91,8 +91,8 @@ logging:
 
 
 deployment-service:
-  data-migration-request-topic-name: data-migration-request
-  data-migration-response-topic-name: data-migration-response
+  apply-command-topic-name: deployment-apply-command
+  apply-result-topic-name: deployment-apply-result
   # 아웃박스는 1초마다 읽는다(보통 1초 안팎). 30초로 두었더니 배포 하나가 발행만 기다리느라 1분 가까이 걸렸다.
   # 대상 DB를 천천히 쓰게 하는 일은 아웃박스가 아니라 대상의 컨슈머가 한다(ADR 0010)
   outbox-scheduler:

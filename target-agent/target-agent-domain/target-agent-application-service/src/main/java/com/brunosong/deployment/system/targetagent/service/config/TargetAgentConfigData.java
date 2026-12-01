@@ -10,7 +10,7 @@ import java.util.List;
 @Configuration
 @ConfigurationProperties(prefix = "target-agent")
 public class TargetAgentConfigData {
-    private String dataMigrationRequestTopicName;
-    private String dataMigrationResponseTopicName;
+    private String applyCommandTopicName;
+    private String applyResultTopicName;
     private List<String> targetServers;
 }
