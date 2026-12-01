@@ -15,7 +15,7 @@ import java.util.Random;
 
 public class MongoDBExamDataGenerator {
 
-    public static String connectionString = "mongodb://root:example@localhost:27017/exampledb?authSource=admin";
+    public static String connectionString = "mongodb://root:" + System.getenv("MONGO_ROOT_PASSWORD") + "@localhost:27017/exampledb?authSource=admin";
 
     public static void main(String[] args) {
 

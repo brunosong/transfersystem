@@ -1,6 +1,9 @@
 spring:
   application:
     name: target-agent
+  config:
+    # 로컬 비밀번호는 커밋하지 않는 application-local-secret.yml 에 둔다(.example 을 복사해서 만든다)
+    import: "optional:classpath:application-local-secret.yml"
   cloud:
     config:
       enabled: false
@@ -8,7 +11,7 @@ spring:
     primary:
       jdbcUrl: jdbc:postgresql://localhost:5432/datamigration?currentSchema=datamigration
       username: brunosong
-      password: 1234
+      password: ${POSTGRES_PASSWORD}
       driver-class-name: org.postgresql.Driver
     brunosong-online-campus:
       prod:

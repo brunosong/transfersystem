@@ -7,10 +7,10 @@ services:
     ports:
       - "3306:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: root1234
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: transfer
       MYSQL_USER: brunosong
-      MYSQL_PASSWORD: 1234
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - ./volumes/mysql_data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql

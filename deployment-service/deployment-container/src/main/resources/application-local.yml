@@ -2,18 +2,21 @@ spring:
   application:
     name: deployment-service
   config:
-    import: "optional:configserver:http://localhost:8888/"
+    # 로컬 비밀번호는 커밋하지 않는 application-local-secret.yml 에 둔다(.example 을 복사해서 만든다)
+    import:
+      - "optional:configserver:http://localhost:8888/"
+      - "optional:classpath:application-local-secret.yml"
   cloud:
     config:
       enabled: false
 
   data:
     mongodb:
-      uri: mongodb://root:example@localhost:27017/exampledb?authSource=admin
+      uri: mongodb://root:${MONGO_ROOT_PASSWORD}@localhost:27017/exampledb?authSource=admin
   datasource:
     url: jdbc:postgresql://localhost:5432/transfer
     username: brunosong
-    password: 1234
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

@@ -130,8 +130,11 @@
    ```
 
 4. **인프라 실행**
+
+   DB 비밀번호는 저장소에 넣지 않습니다. 처음 한 번 `.env.example` 을 `.env` 로 복사하고 값을 채웁니다. `.env` 는 커밋하지 않습니다.
    ```bash
    cd infrastructure/docker-compose
+   cp .env.example .env   # 처음 한 번. 값을 채운다
    # 주키퍼
    docker-compose -f common.yml -f zookeeper.yml up -d
    # 카프카 (브로커 1대 + 스키마 레지스트리)
@@ -149,6 +152,7 @@
 
 5. **서비스 실행 (로컬)**
    IntelliJ에서 각 `*-container` 모듈의 애플리케이션을 `local` 프로파일로 띄우거나, 메이븐으로 띄웁니다.
+   서비스는 DB 비밀번호(`POSTGRES_PASSWORD`, `MONGO_ROOT_PASSWORD`)를 설정에 값 없이 적어 두고, 커밋하지 않는 `application-local-secret.yml` 에서 채웁니다. 처음 한 번 각 `*-container` 의 `src/main/resources/application-local-secret.yml.example` 을 `application-local-secret.yml` 로 복사하고 `.env` 와 같은 값을 넣습니다. 없으면 서비스가 뜨지 않습니다(환경 변수로 넣어도 됩니다).
    ```bash
    # deployment-service (http://localhost:8080)
    ./mvnw -pl deployment-service/deployment-container org.springframework.boot:spring-boot-maven-plugin:3.3.5:run -Dspring-boot.run.profiles=local
