@@ -7,13 +7,13 @@ data:
   KAFKA_BOOTSTRAP_SERVERS: kafka-broker-0.kafka-broker.kafka.svc.cluster.local:9092
   SCHEMA_REGISTRY_SERVER: schema-registry-0.schema-registry-service.kafka.svc.cluster.local:8081
   MONGODB_USERNAME: root
-  MONGODB_PASSWORD: example
+  MONGODB_PASSWORD: change-me
   MONGODB_HOST: mongodb-0.mongodb-headless.transfer.svc.cluster.local
   MONGO_PORT: "27017"
   POSTGRE_HOST: transfer-postgres-0.postgres-headless.transfer.svc.cluster.local
   POSTGRE_PORT: "5432"
   POSTGRE_USERNAME: brunosong
-  POSTGRE_PASSWORD: "1234"
+  POSTGRE_PASSWORD: change-me
 ---
 apiVersion: apps/v1
 kind: Deployment

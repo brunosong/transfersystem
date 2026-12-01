@@ -13,7 +13,7 @@ controller:
       cpu: "2000m"
       memory: "2048Mi"
   admin:
-    password: "admin" # 초기 관리자 비밀번호 (변경 권장)
+    password: "change-me" # 초기 관리자 비밀번호. 설치할 때 바꾼다
   serviceType: NodePort # 또는 ClusterIP, NodePort
   installPlugins:
     - kubernetes:1.31.2

@@ -166,6 +166,7 @@
      ```bash
      node infrastructure/seed/seed-curricula.mjs
      ```
+   - `deployment-service` 의 Flyway 시드(`db/seed/*/V2__seed_source.sql`)에 있는 원본 저장소 비밀번호는 운영자가 화면에서 등록하는 접속 정보를 흉내 낸 로컬 시드 값입니다. 이미 적용된 마이그레이션이라 고치지 않습니다.
    - 아웃박스에 쌓이기만 하고 Kafka로 나가지 않게 보려면 실행 인자에 `--deployment-service.outbox-scheduler.initial-delay=86400000`(첫 실행을 하루 뒤로)을 넣습니다.
 
 6. **화면(deployment-console) 실행**
@@ -187,3 +188,4 @@
    - Kubernetes 클러스터에 배포하려면 `infrastructure/k8s` 디렉토리의 설정 파일을 사용합니다.
    - 인프라 리소스는 `kubectl apply -f infrastructure/k8s/<리소스>/` 명령어로 배포합니다.
    - 서비스는 Argo CD가 `infrastructure/k8s/services`의 Kustomize 설정을 기준으로 배포합니다.
+   - 매니페스트의 비밀번호는 모두 `change-me` 자리 표시자입니다(Secret 은 base64 로 인코딩한 `change-me`). 설치할 때 실제 값으로 바꿉니다. 지금은 k8s 에 올려 쓰지 않습니다.

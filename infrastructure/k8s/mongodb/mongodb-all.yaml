@@ -69,7 +69,7 @@ data:
     // learningDB: 사용자 생성
     db.createUser({
       user: "transfer_mongo_learning_user",
-      pwd: "asdf1234",
+      pwd: "change-me",
       roles: [{ role: "curriculumDataRoles", db: "learningDB" }]
     });
 
@@ -83,7 +83,7 @@ metadata:
 type: Opaque
 data:
   MONGO_INITDB_ROOT_USERNAME: cm9vdA==
-  MONGO_INITDB_ROOT_PASSWORD: ZXhhbXBsZQ==
+  MONGO_INITDB_ROOT_PASSWORD: Y2hhbmdlLW1l  # base64("change-me"). 설치할 때 바꾼다
 
 ---
 

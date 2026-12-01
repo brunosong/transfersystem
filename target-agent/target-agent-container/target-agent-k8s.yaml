@@ -7,13 +7,13 @@ data:
   KAFKA_BOOTSTRAP_SERVERS: kafka-broker-0.kafka-broker.kafka.svc.cluster.local:9092
   SCHEMA_REGISTRY_SERVER: schema-registry-0.schema-registry-service.kafka.svc.cluster.local:8081
   MYSQL_PROD_USERNAME: brunosong
-  MYSQL_PROD_PASSWORD: asdf1234
+  MYSQL_PROD_PASSWORD: change-me
   MYSQL_DEV_USERNAME: brunosong
-  MYSQL_DEV_PASSWORD: asdf1234
+  MYSQL_DEV_PASSWORD: change-me
   POSTGRE_HOST: transfer-postgres-0.postgres-headless.transfer.svc.cluster.local
   POSTGRE_PORT: "5432"
   POSTGRE_USERNAME: brunosong
-  POSTGRE_PASSWORD: "1234"
+  POSTGRE_PASSWORD: change-me
 ---
 apiVersion: apps/v1
 kind: Deployment

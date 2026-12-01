@@ -48,9 +48,9 @@ spec:
             - name: MYSQL_USER
               value: brunosong
             - name: MYSQL_PASSWORD
-              value: "asdf1234"
+              value: "change-me"
             - name: MYSQL_ROOT_PASSWORD
-              value: "asdf1234"
+              value: "change-me"
           ports:
             - containerPort: 3306
               name: mysql
