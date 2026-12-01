@@ -178,7 +178,7 @@
 ## Phase 5. k8s 배포
 - [ ] Kustomize `base/` + `overlays/dev` 구조로 두 서비스와 deployment-console 매니페스트 (console 은 `DEPLOYMENT_SERVICE_URL`, `TARGET_AGENT_URL` 에 FQDN 사용)
 - [ ] Actuator 기반 liveness/readiness probe
-- [ ] 비밀번호를 Secret으로 옮기고 커밋된 비밀번호는 교체
+- [x] ~~비밀번호를 Secret으로 옮기고 커밋된 비밀번호는 교체~~ (2026-12-01): 로컬은 커밋하지 않는 `.env`·`application-local-secret.yml`, k8s 매니페스트는 `change-me` 자리 표시자. 진짜 토큰은 기록에도 없어서 기록은 지우지 않았다
 - [ ] MySQL, Schema Registry 매니페스트 정비 (Kafka는 Strimzi 고려)
 - [ ] GitHub Actions → jib push(서비스) / docker build(console) → Argo CD Image Updater
 - [ ] Argo Application을 GitHub repo 기준으로 두 서비스 등록, Bitbucket/Jenkins 참조 제거
